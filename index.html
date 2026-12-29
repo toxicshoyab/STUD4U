@@ -1,0 +1,1561 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>STUD4YOU / Student Portal</title>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        :root, [data-theme="dark"] {
+            --bg-color: #04060b;
+            --panel-bg: rgba(13, 18, 32, 0.84);
+            --panel-solid: #0d1220;
+            --card-border: rgba(255, 255, 255, 0.08);
+            --neon-green: #39ff14;
+            --neon-yellow: #ccff00;
+            --neon-purple: #b026ff;
+            --accent-red: #ff073a;
+            --text-main: #f8fafc;
+            --text-dim: #94a3b8;
+            --glow-green: 0 0 25px rgba(57, 255, 20, 0.25);
+            --glow-purple: 0 0 25px rgba(176, 38, 255, 0.25);
+            --orb-1: var(--neon-purple);
+            --orb-2: var(--neon-green);
+        }
+        [data-theme="light"] {
+            --bg-color: #f1f5f9;
+            --panel-bg: rgba(255, 255, 255, 0.92);
+            --panel-solid: #ffffff;
+            --card-border: rgba(15, 23, 42, 0.1);
+            --neon-green: #16a34a;
+            --neon-yellow: #ca8a04;
+            --neon-purple: #7e22ce;
+            --accent-red: #dc2626;
+            --text-main: #0f172a;
+            --text-dim: #64748b;
+            --glow-green: 0 8px 25px rgba(22, 163, 74, 0.15);
+            --glow-purple: 0 8px 25px rgba(126, 34, 206, 0.15);
+            --orb-1: var(--neon-purple);
+            --orb-2: var(--neon-green);
+        }
+        [data-theme="slate"] {
+            --bg-color: #0b132b;
+            --panel-bg: rgba(20, 33, 61, 0.88);
+            --panel-solid: #14213d;
+            --card-border: rgba(125, 211, 252, 0.16);
+            --neon-green: #38bdf8;
+            --neon-yellow: #fbbf24;
+            --neon-purple: #818cf8;
+            --accent-red: #f43f5e;
+            --text-main: #f1f5f9;
+            --text-dim: #cbd5e1;
+            --glow-green: 0 0 22px rgba(56, 189, 248, 0.25);
+            --glow-purple: 0 0 22px rgba(129, 140, 248, 0.22);
+            --orb-1: #38bdf8;
+            --orb-2: #fbbf24;
+        }
+        [data-theme="chalkboard"] {
+            --bg-color: #0d241b;
+            --panel-bg: rgba(17, 45, 35, 0.9);
+            --panel-solid: #112d23;
+            --card-border: rgba(254, 240, 138, 0.16);
+            --neon-green: #4ade80;
+            --neon-yellow: #fde047;
+            --neon-purple: #2dd4bf;
+            --accent-red: #fb7185;
+            --text-main: #f0fdf4;
+            --text-dim: #bbf7d0;
+            --glow-green: 0 0 22px rgba(74, 222, 128, 0.22);
+            --glow-purple: 0 0 22px rgba(45, 212, 191, 0.22);
+            --orb-1: #4ade80;
+            --orb-2: #fde047;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Plus Jakarta Sans', sans-serif; }
+        ::-webkit-scrollbar { width: 6px; height: 6px; }
+        ::-webkit-scrollbar-track { background: var(--bg-color); }
+        ::-webkit-scrollbar-thumb { background: var(--card-border); border-radius: 4px; }
+        ::-webkit-scrollbar-thumb:hover { background: var(--neon-purple); }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            overflow-x: hidden;
+            position: relative;
+            transition: background-color 0.35s ease, color 0.35s ease;
+        }
+        body::before, body::after {
+            content: '';
+            position: fixed;
+            width: 350px;
+            height: 350px;
+            border-radius: 50%;
+            filter: blur(100px);
+            z-index: -1;
+            pointer-events: none;
+            opacity: 0.28;
+            animation: floatOrb 16s infinite alternate ease-in-out;
+        }
+        body::before { top: -80px; left: -80px; background: radial-gradient(circle, var(--orb-1), transparent 70%); }
+        body::after { bottom: -80px; right: -80px; background: radial-gradient(circle, var(--orb-2), transparent 70%); animation-delay: -8s; }
+
+        @keyframes floatOrb {
+            0% { transform: translate(0, 0) scale(1); }
+            50% { transform: translate(40px, 30px) scale(1.1); }
+            100% { transform: translate(-30px, 60px) scale(0.95); }
+        }
+        @keyframes fadeInUp {
+            from { opacity: 0; transform: translateY(14px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        @keyframes pulseBadge {
+            0%, 100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(255, 7, 58, 0.7); }
+            50% { transform: scale(1.08); box-shadow: 0 0 0 6px rgba(255, 7, 58, 0); }
+        }
+
+        nav {
+            display: flex; justify-content: space-between; align-items: center;
+            padding: 0.9rem 1.8rem; background: var(--panel-bg);
+            border-bottom: 1px solid var(--card-border);
+            box-shadow: 0 4px 25px rgba(0, 0, 0, 0.2);
+            position: sticky; top: 0; z-index: 100;
+            backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px);
+            gap: 0.75rem;
+        }
+        .brand {
+            font-size: 1.3rem; font-weight: 800; text-decoration: none;
+            background: linear-gradient(135deg, var(--neon-green), var(--neon-yellow));
+            -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent;
+            letter-spacing: -0.5px; white-space: nowrap; cursor: pointer;
+        }
+        .brand span {
+            background: linear-gradient(135deg, var(--neon-yellow), var(--neon-purple));
+            -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent;
+        }
+
+        .nav-links { display: flex; gap: 1.1rem; align-items: center; flex-wrap: wrap; }
+        .nav-links a:not(.btn) {
+            color: var(--text-main); text-decoration: none; font-weight: 600;
+            font-size: 0.88rem; position: relative; padding: 0.25rem 0;
+            transition: color 0.25s ease; cursor: pointer;
+        }
+        .nav-links a:not(.btn)::after {
+            content: ''; position: absolute; left: 0; bottom: 0; width: 0%; height: 2px;
+            background: linear-gradient(90deg, var(--neon-green), var(--neon-yellow));
+            transition: width 0.3s ease; border-radius: 2px;
+        }
+        .nav-links a:not(.btn):hover, .nav-links a.active-link:not(.btn) { color: var(--neon-green); }
+        .nav-links a:not(.btn):hover::after, .nav-links a.active-link:not(.btn)::after { width: 100%; }
+
+        .badge-count {
+            background: var(--accent-red); color: #fff; font-size: 0.65rem; font-weight: 800;
+            padding: 0.1rem 0.4rem; border-radius: 999px; position: absolute;
+            top: -6px; right: -12px; animation: pulseBadge 2s infinite;
+        }
+        .menu-toggle {
+            display: none; background: none; border: none; cursor: pointer;
+            flex-direction: column; gap: 5px; padding: 5px; z-index: 102;
+        }
+        .menu-toggle span {
+            width: 24px; height: 2px; background: var(--text-main); border-radius: 2px;
+            transition: all 0.3s ease;
+        }
+
+        .btn {
+            position: relative; overflow: hidden;
+            background: linear-gradient(135deg, var(--neon-green), var(--neon-yellow));
+            color: #04060b; padding: 0.55rem 1.15rem; border-radius: 10px;
+            font-weight: 700; text-decoration: none; border: none; cursor: pointer;
+            transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+            display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+            font-size: 0.88rem; box-shadow: var(--glow-green);
+        }
+        .btn::after {
+            content: ''; position: absolute; top: 0; left: -100%; width: 60%; height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.45), transparent);
+            transform: skewX(-20deg); transition: left 0.5s ease;
+        }
+        .btn:hover::after { left: 130%; }
+        .btn:hover { transform: translateY(-2px); box-shadow: 0 6px 20px rgba(57, 255, 20, 0.35); }
+        .btn-outline {
+            background: rgba(57, 255, 20, 0.06); border: 1px solid var(--neon-green);
+            color: var(--neon-green); box-shadow: none;
+        }
+        .btn-outline:hover { background: var(--neon-green); color: #04060b; box-shadow: var(--glow-green); }
+        .btn-danger {
+            background: linear-gradient(135deg, var(--accent-red), #ff4d6d);
+            color: #fff; box-shadow: 0 4px 15px rgba(255, 7, 58, 0.3);
+        }
+        .btn-danger:hover { box-shadow: 0 6px 20px rgba(255, 7, 58, 0.5); }
+
+        .form-control {
+            width: 100%; padding: 0.8rem 1rem;
+            background: rgba(0, 0, 0, 0.25); border: 1px solid var(--card-border);
+            color: var(--text-main); border-radius: 10px; outline: none;
+            margin-bottom: 1rem; font-size: 0.92rem; transition: all 0.25s ease;
+        }
+        [data-theme="light"] .form-control { background: rgba(15, 23, 42, 0.03); }
+        .form-control:focus {
+            border-color: var(--neon-green);
+            box-shadow: 0 0 0 3px rgba(57, 255, 20, 0.15);
+        }
+
+        .container { max-width: 960px; width: 100%; margin: 2rem auto; padding: 0 1rem; flex: 1; }
+        .card {
+            background: var(--panel-bg); border: 1px solid var(--card-border);
+            border-left: 4px solid var(--neon-purple); border-radius: 14px;
+            padding: 1.6rem; margin-bottom: 1.4rem;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+            backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px);
+            animation: fadeInUp 0.4s ease both;
+            transition: transform 0.3s ease, border-color 0.3s ease;
+        }
+        .card:hover { border-color: rgba(176, 38, 255, 0.4); border-left-color: var(--neon-green); }
+
+        .reel-card {
+            flex: 0 0 155px; background: rgba(0, 0, 0, 0.25);
+            border: 1px solid var(--card-border); border-top: 3px solid var(--neon-green);
+            border-radius: 12px; padding: 10px; text-align: center; transition: all 0.3s ease;
+        }
+        [data-theme="light"] .reel-card { background: rgba(15, 23, 42, 0.03); }
+        .reel-card:hover { transform: translateY(-3px); border-color: var(--neon-yellow); }
+
+        .avatar-ring {
+            border-radius: 50%; object-fit: cover; border: 2px solid var(--neon-green);
+            box-shadow: 0 0 10px rgba(57, 255, 20, 0.25);
+        }
+        .theme-select {
+            background: rgba(204, 255, 0, 0.08); border: 1px solid var(--neon-yellow);
+            color: var(--neon-yellow); padding: 0.38rem 0.65rem; border-radius: 8px;
+            cursor: pointer; font-size: 0.78rem; font-weight: 700; outline: none;
+        }
+        .theme-select option { background: var(--panel-solid); color: var(--text-main); }
+
+        .post-image {
+            max-width: 100%; max-height: 420px; border-radius: 12px;
+            border: 1px solid var(--card-border); object-fit: cover; display: block;
+        }
+
+        footer {
+            background: var(--panel-bg); border-top: 1px solid var(--card-border);
+            padding: 2rem 1rem; margin-top: 3rem; text-align: center; backdrop-filter: blur(16px);
+        }
+        .social-grid { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.8rem; margin-top: 0.9rem; }
+        .social-chip {
+            display: flex; align-items: center; gap: 0.5rem; padding: 0.5rem 1.1rem;
+            background: rgba(0, 0, 0, 0.25); border: 1px solid var(--card-border);
+            border-radius: 10px; color: var(--text-main); text-decoration: none;
+            font-size: 0.82rem; font-weight: 600; transition: all 0.25s ease;
+        }
+        [data-theme="light"] .social-chip { background: rgba(15, 23, 42, 0.03); }
+        .social-chip svg { width: 18px; height: 18px; fill: currentColor; flex-shrink: 0; }
+        .social-chip:hover { border-color: var(--neon-green); color: var(--neon-green); transform: translateY(-2px); }
+
+        .alert-error {
+            background: rgba(255, 7, 58, 0.12); border: 1px solid var(--accent-red);
+            color: var(--accent-red); padding: 0.75rem 1rem; border-radius: 10px;
+            margin-bottom: 1rem; font-size: 0.88rem; font-weight: 600;
+        }
+        .alert-info {
+            background: rgba(57, 255, 20, 0.1); border: 1px solid var(--neon-green);
+            color: var(--neon-green); padding: 0.65rem 1rem; border-radius: 10px;
+            margin-bottom: 1rem; font-size: 0.84rem; font-weight: 600;
+        }
+        .hidden { display: none !important; }
+
+        @media screen and (max-width: 1024px) {
+            .container { max-width: 92%; padding: 0 0.5rem; }
+            nav { padding: 0.8rem 1.2rem; }
+            .nav-links { gap: 0.85rem; }
+        }
+        @media screen and (max-width: 767px) {
+            nav { padding: 0.8rem 1rem; }
+            .menu-toggle { display: flex; }
+            .nav-links {
+                position: absolute; top: 100%; left: 0; width: 100%;
+                background: var(--panel-solid); border-bottom: 1px solid var(--card-border);
+                flex-direction: column; align-items: stretch; padding: 1.2rem;
+                gap: 0.9rem; display: none; box-shadow: 0 10px 30px rgba(0,0,0,0.4);
+                backdrop-filter: blur(16px);
+            }
+            .nav-links.active { display: flex; animation: fadeInUp 0.3s ease; }
+            .nav-links a:not(.btn) { padding: 0.5rem 0; font-size: 1rem; border-bottom: 1px solid var(--card-border); }
+            .card { padding: 1.2rem; }
+            .notes-grid, .admin-grid, .publish-grid, .two-col {
+                display: flex !important; flex-direction: column !important;
+            }
+            .social-grid { flex-direction: column; align-items: stretch; }
+            .social-chip { justify-content: center; }
+        }
+    </style>
+</head>
+<body>
+    <nav>
+        <a class="brand" onclick="navigate('feed')">STUD<span>4YOU</span></a>
+        <button class="menu-toggle" onclick="toggleMobileMenu()" aria-label="Toggle Menu">
+            <span></span><span></span><span></span>
+        </button>
+        <div class="nav-links" id="navLinks"></div>
+    </nav>
+
+    <div class="container" id="app"></div>
+
+    <footer>
+        <div style="font-size: 0.8rem; color: var(--neon-yellow); font-weight: 700; letter-spacing: 1px;">DEVELOPER CONTACT &amp; SOCIAL PROFILES</div>
+        <div class="social-grid">
+            <a href="https://instagram.com/shoyabmogal4" target="_blank" rel="noopener noreferrer" class="social-chip">
+                <svg viewBox="0 0 24 24"><path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zm0-2.163c-3.259 0-3.667.014-4.947.072-4.358.2-6.78 2.618-6.98 6.98-.059 1.281-.073 1.689-.073 4.948 0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98 1.281.058 1.689.072 4.948.072 3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98-1.281-.059-1.69-.073-4.949-.073zm0 5.838c-3.403 0-6.162 2.759-6.162 6.162s2.759 6.163 6.162 6.163 6.162-2.759 6.162-6.163c0-3.403-2.759-6.162-6.162-6.162zm0 10.162c-2.209 0-4-1.79-4-4 0-2.209 1.791-4 4-4s4 1.791 4 4c0 2.21-1.791 4-4 4zm6.406-11.845c-.796 0-1.441.645-1.441 1.44s.645 1.44 1.441 1.44c.795 0 1.439-.645 1.439-1.44s-.644-1.44-1.439-1.44z"/></svg>
+                <span>@shoyabmogal4</span>
+            </a>
+            <a href="https://www.snapchat.com/add/maxiy2006" target="_blank" rel="noopener noreferrer" class="social-chip">
+                <svg viewBox="0 0 24 24"><path d="M12.298 2.002c2.723 0 5.155 1.547 6.136 4.015.343.864.551 1.831.579 2.871.02.76-.23 1.503-.708 2.083-.41.5-.956.883-1.571 1.119-.36.138-.663.393-.836.755-.165.346-.226.74-.176 1.13.069.529.411.979.914 1.144 1.135.372 2.191 1.196 2.898 2.316.481.764.717 1.666.671 2.573-.049.957-.425 1.87-1.077 2.576-.64.693-1.493 1.161-2.428 1.332-1.285.234-2.617.234-3.902 0-.935-.171-1.788-.639-2.428-1.332-.652-.706-1.028-1.619-1.077-2.576-.046-.907.19-1.809.671-2.573.707-1.12 1.763-1.944 2.898-2.316.503-.165.845-.615.914-1.144.05-.39-.011-.784-.176-1.13-.173-.362-.476-.617-.836-.755-.615-.236-1.161-.619-1.571-1.119-.478-.58-.728-1.323-.708-2.083.028-1.04.236-2.007.579-2.871.981-2.468 3.413-4.015 6.136-4.015z"/></svg>
+                <span>maxiy2006</span>
+            </a>
+            <a href="mailto:maxiygamer22@gmail.com" class="social-chip">
+                <svg viewBox="0 0 24 24"><path d="M12 12.713l-11.985-9.713h23.97l-11.985 9.713zm0 2.574l-12-9.727v15.44h24v-15.44l-12 9.727z"/></svg>
+                <span>maxiygamer22@gmail.com</span>
+            </a>
+            <a href="https://github.com/toxicshoyab" target="_blank" rel="noopener noreferrer" class="social-chip">
+                <svg viewBox="0 0 24 24"><path d="M12 0c-6.626 0-12 5.373-12 12 0 5.302 3.438 9.8 8.207 11.387.599.111.793-.261.793-.577v-2.234c-3.338.726-4.033-1.416-4.033-1.416-.546-1.387-1.333-1.756-1.333-1.756-1.089-.745.083-.729.083-.729 1.205.084 1.839 1.237 1.839 1.237 1.07 1.834 2.807 1.304 3.492.997.107-.775.418-1.305.762-1.604-2.665-.305-5.467-1.334-5.467-5.931 0-1.311.469-2.381 1.236-3.221-.124-.303-.535-1.524.117-3.176 0 0 1.008-.322 3.301 1.23.957-.266 1.983-.399 3.003-.404 1.02.005 2.047.138 3.006.404 2.291-1.552 3.297-1.23 3.297-1.23.653 1.653.242 2.874.118 3.176.77.84 1.235 1.911 1.235 3.221 0 4.609-2.807 5.624-5.479 5.921.43.372.823 1.102.823 2.222v3.293c0 .319.192.694.801.576 4.765-1.589 8.199-6.086 8.199-11.386 0-6.627-5.373-12-12-12z"/></svg>
+                <span>toxicshoyab</span>
+            </a>
+        </div>
+        <div style="font-size: 0.72rem; color: var(--text-dim); margin-top: 1rem;">Student Post Management &amp; Student Management System By SHOYAB &amp; NARAYAN</div>
+    </footer>
+
+    <script>
+        const DEFAULT_AVATAR_SVG = "data:image/svg+xml;utf8," + encodeURIComponent(`
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120">
+                <rect width="120" height="120" rx="60" fill="#0d1220"/>
+                <circle cx="60" cy="46" r="22" fill="none" stroke="#39ff14" stroke-width="5"/>
+                <path d="M24 102 C24 78 96 78 96 102" fill="none" stroke="#b026ff" stroke-width="5" stroke-linecap="round"/>
+            </svg>
+        `);
+
+        const DB_KEY = 'stud4you_html_db_v1';
+        const SESSION_KEY = 'stud4you_html_session_v1';
+        const IDB_NAME = 'stud4you_nexus_idb';
+        const IDB_STORE = 'nexus_store';
+        const IDB_VERSION = 1;
+        let _idbInstance = null;
+        let _memoryDB = null;
+
+        function openIndexedDB() {
+            return new Promise((resolve) => {
+                if (_idbInstance) return resolve(_idbInstance);
+                if (!window.indexedDB) return resolve(null);
+                const req = indexedDB.open(IDB_NAME, IDB_VERSION);
+                req.onupgradeneeded = (e) => {
+                    const idb = e.target.result;
+                    if (!idb.objectStoreNames.contains(IDB_STORE)) {
+                        idb.createObjectStore(IDB_STORE);
+                    }
+                };
+                req.onsuccess = (e) => {
+                    _idbInstance = e.target.result;
+                    resolve(_idbInstance);
+                };
+                req.onerror = () => resolve(null);
+            });
+        }
+
+        async function initIndexedDB() {
+            const idb = await openIndexedDB();
+            if (!idb) return loadDB();
+            return new Promise((resolve) => {
+                const tx = idb.transaction(IDB_STORE, 'readonly');
+                const store = tx.objectStore(IDB_STORE);
+                const getReq = store.get('main_db');
+                getReq.onsuccess = () => {
+                    if (getReq.result) {
+                        _memoryDB = getReq.result;
+                        resolve(_memoryDB);
+                    } else {
+                        const initial = loadDB();
+                        _memoryDB = initial;
+                        saveDB(initial);
+                        resolve(initial);
+                    }
+                };
+                getReq.onerror = () => resolve(loadDB());
+            });
+        }
+
+        function persistToIndexedDB(db) {
+            if (!_idbInstance) return;
+            try {
+                const tx = _idbInstance.transaction(IDB_STORE, 'readwrite');
+                tx.objectStore(IDB_STORE).put(db, 'main_db');
+            } catch (e) {
+                console.warn('IndexedDB write failed:', e);
+            }
+        }
+
+        function exportDatabaseJSON() {
+            const db = loadDB();
+            const blob = new Blob([JSON.stringify(db, null, 2)], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `stud4you_backup_${new Date().toISOString().slice(0, 10)}.json`;
+            a.click();
+            URL.revokeObjectURL(url);
+        }
+
+        function importDatabaseJSON(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = () => {
+                try {
+                    const parsed = JSON.parse(reader.result);
+                    if (!parsed.users || !parsed.posts || !parsed.notes) {
+                        state.error = 'Invalid database backup file.';
+                        render();
+                        return;
+                    }
+                    saveDB(parsed);
+                    state.info = 'Database restored successfully from JSON backup!';
+                    render();
+                } catch (err) {
+                    state.error = 'Failed to parse JSON backup file.';
+                    render();
+                }
+            };
+            reader.readAsText(file);
+        }
+
+        function resetDatabase() {
+            if (!confirm('Reset the entire database to default seed data? This cannot be undone.')) return;
+            const fresh = seedDB();
+            saveDB(fresh);
+            localStorage.removeItem(SESSION_KEY);
+            navigate('login');
+        }
+
+        function nowStr() {
+            return new Date().toLocaleString();
+        }
+
+        function escapeHtml(str) {
+            return String(str ?? '')
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#039;');
+        }
+
+        function seedDB() {
+            return {
+                users: [
+                    {
+                        id: 1,
+                        username: 'shoyab55555',
+                        email: 'maxiygamer22@gmail.com',
+                        password: 'shoyab@2006',
+                        avatar: '',
+                        bio: 'System Administrator & Full Stack Developer',
+                        institution: 'Nexus Core Institute',
+                        education: 'B.Tech Software Engineering',
+                        achievements: 'Lead System Architect',
+                        is_admin: 1
+                    },
+                    {
+                        id: 2,
+                        username: 'student_cadet',
+                        email: 'student.cadet@gmail.com',
+                        password: 'student123',
+                        avatar: '',
+                        bio: 'Passionate student exploring technology and science.',
+                        institution: 'University of Technology',
+                        education: 'B.Sc. Computer Science (2024 - 2028)',
+                        achievements: 'Dean Honors List, Hackathon Finalist',
+                        is_admin: 0
+                    }
+                ],
+                notes: [
+                    {
+                        id: 1,
+                        user_id: 1,
+                        title: 'Data Structures Unit 1',
+                        subject: 'CS-204',
+                        description: 'Arrays, Linked Lists, Stacks, and Queues overview.',
+                        fileName: 'DSA_Unit1.pdf',
+                        fileData: '',
+                        uploaded_at: nowStr()
+                    }
+                ],
+                posts: [
+                    {
+                        id: 1,
+                        author_id: 1,
+                        content: 'Welcome to the STUD4YOU HTML Student Portal! You can switch between 4 themes, publish study posts, upload PDF notes, follow peers, and chat directly.',
+                        mediaData: '',
+                        pdfName: '',
+                        pdfData: '',
+                        likes: [2],
+                        comments: [
+                            { id: 1, author_id: 2, content: 'Awesome portal! Love the neon dark theme.' }
+                        ],
+                        created_at: nowStr()
+                    }
+                ],
+                follows: [
+                    { follower_id: 2, followed_id: 1 }
+                ],
+                messages: [
+                    { id: 1, sender_id: 1, receiver_id: 2, content: 'Welcome aboard! Let me know if you need any study PDFs.', timestamp: nowStr() }
+                ],
+                notifications: [
+                    { id: 1, user_id: 1, actor_id: 2, verb: 'followed', target_id: null, is_read: 0, timestamp: nowStr() }
+                ],
+                activities: [
+                    { id: 1, user_id: 1, action: 'Portal Initialized', ip: '127.0.0.1', timestamp: nowStr() }
+                ]
+            };
+        }
+
+        function loadDB() {
+            if (_memoryDB) return _memoryDB;
+            try {
+                const raw = localStorage.getItem(DB_KEY);
+                if (!raw) {
+                    const seeded = seedDB();
+                    _memoryDB = seeded;
+                    try { localStorage.setItem(DB_KEY, JSON.stringify(seeded)); } catch (_) {}
+                    persistToIndexedDB(seeded);
+                    return seeded;
+                }
+                _memoryDB = JSON.parse(raw);
+                return _memoryDB;
+            } catch (e) {
+                const seeded = seedDB();
+                _memoryDB = seeded;
+                return seeded;
+            }
+        }
+
+        function saveDB(db) {
+            _memoryDB = db;
+            persistToIndexedDB(db);
+            try {
+                localStorage.setItem(DB_KEY, JSON.stringify(db));
+            } catch (e) {
+                // Large PDFs/images are safely persisted in IndexedDB even if localStorage quota is full
+                console.warn('localStorage quota exceeded; data saved in IndexedDB.');
+            }
+        }
+
+        function getSessionUserId() {
+            const raw = localStorage.getItem(SESSION_KEY);
+            return raw ? Number(raw) : null;
+        }
+
+        function getCurrentUser(db) {
+            const uid = getSessionUserId();
+            return uid ? db.users.find(u => u.id === uid) || null : null;
+        }
+
+        function logActivity(db, userId, action) {
+            db.activities.unshift({
+                id: Date.now() + Math.floor(Math.random() * 1000),
+                user_id: userId,
+                action,
+                ip: 'local-browser',
+                timestamp: nowStr()
+            });
+            if (db.activities.length > 50) db.activities.length = 50;
+        }
+
+        function addNotification(db, userId, actorId, verb, targetId = null) {
+            if (userId === actorId) return;
+            db.notifications.unshift({
+                id: Date.now() + Math.floor(Math.random() * 1000),
+                user_id: userId,
+                actor_id: actorId,
+                verb,
+                target_id: targetId,
+                is_read: 0,
+                timestamp: nowStr()
+            });
+        }
+
+        function toggleMobileMenu() {
+            document.getElementById('navLinks').classList.toggle('active');
+        }
+
+        function applyTheme(themeName) {
+            const valid = ['dark', 'light', 'slate', 'chalkboard'];
+            const chosen = valid.includes(themeName) ? themeName : 'dark';
+            document.documentElement.setAttribute('data-theme', chosen);
+            localStorage.setItem('nexus_theme', chosen);
+            const sel = document.getElementById('themeSelector');
+            if (sel) sel.value = chosen;
+        }
+
+        let state = {
+            route: 'login',
+            param: null,
+            searchQuery: '',
+            adminQuery: '',
+            error: '',
+            info: ''
+        };
+
+        function navigate(route, param = null) {
+            state.route = route;
+            state.param = param;
+            state.error = '';
+            state.info = '';
+            document.getElementById('navLinks').classList.remove('active');
+            render();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function readFileAsDataURL(file) {
+            return new Promise((resolve) => {
+                if (!file) return resolve('');
+                const reader = new FileReader();
+                reader.onload = () => resolve(reader.result);
+                reader.onerror = () => resolve('');
+                reader.readAsDataURL(file);
+            });
+        }
+
+        function renderNav(db, currentUser) {
+            const nav = document.getElementById('navLinks');
+            const savedTheme = localStorage.getItem('nexus_theme') || 'dark';
+            const unread = currentUser ? db.notifications.filter(n => n.user_id === currentUser.id && !n.is_read).length : 0;
+
+            let linksHtml = '';
+            if (currentUser) {
+                linksHtml = `
+                    <a class="${state.route === 'feed' ? 'active-link' : ''}" onclick="navigate('feed')">Feed</a>
+                    <a class="${state.route === 'notes' ? 'active-link' : ''}" onclick="navigate('notes')">PDF Notes</a>
+                    <a class="${state.route === 'messages' || state.route === 'chat' ? 'active-link' : ''}" onclick="navigate('messages')">Messages</a>
+                    <a class="${state.route === 'notifications' ? 'active-link' : ''}" onclick="navigate('notifications')" style="position:relative;">
+                        Alerts ${unread > 0 ? `<span class="badge-count">${unread}</span>` : ''}
+                    </a>
+                    <a class="${state.route === 'search' ? 'active-link' : ''}" onclick="navigate('search')">Search</a>
+                    <a class="${state.route === 'profile' && state.param === currentUser.username ? 'active-link' : ''}" onclick="navigate('profile', '${escapeHtml(currentUser.username)}')">Profile</a>
+                    ${currentUser.is_admin ? `<a onclick="navigate('admin')" style="color: var(--neon-yellow); font-weight: 700;">Admin Panel</a>` : ''}
+                    <a class="btn btn-outline" onclick="handleLogout()" style="padding: 0.35rem 0.85rem; font-size: 0.8rem;">Logout</a>
+                `;
+            } else {
+                linksHtml = `
+                    <a class="${state.route === 'login' ? 'active-link' : ''}" onclick="navigate('login')">Sign In</a>
+                    <a class="btn" onclick="navigate('register')" style="padding: 0.4rem 1rem; font-size: 0.82rem;">Register</a>
+                `;
+            }
+
+            nav.innerHTML = `
+                ${linksHtml}
+                <select id="themeSelector" class="theme-select" onchange="applyTheme(this.value)" title="Select Education / UI Theme">
+                    <option value="dark">Dark Neon</option>
+                    <option value="light">Daylight</option>
+                    <option value="slate">Academic Slate</option>
+                    <option value="chalkboard">Campus Chalkboard</option>
+                </select>
+            `;
+            document.getElementById('themeSelector').value = savedTheme;
+        }
+
+        function avatarSrc(user) {
+            return (user && user.avatar) ? user.avatar : DEFAULT_AVATAR_SVG;
+        }
+
+        function renderAlerts() {
+            let html = '';
+            if (state.error) html += `<div class="alert-error">${escapeHtml(state.error)}</div>`;
+            if (state.info) html += `<div class="alert-info">${escapeHtml(state.info)}</div>`;
+            return html;
+        }
+
+        function render() {
+            const db = loadDB();
+            const currentUser = getCurrentUser(db);
+
+            const publicRoutes = ['login', 'register', 'privacy', 'terms'];
+            if (!currentUser && !publicRoutes.includes(state.route)) {
+                state.route = 'login';
+            }
+            if (currentUser && (state.route === 'login' || state.route === 'register')) {
+                state.route = 'feed';
+            }
+            if (state.route === 'admin' && (!currentUser || !currentUser.is_admin)) {
+                state.route = 'feed';
+            }
+
+            renderNav(db, currentUser);
+            const app = document.getElementById('app');
+
+            switch (state.route) {
+                case 'login':
+                    app.innerHTML = `
+                        <div style="max-width: 410px; margin: 2.5rem auto;" class="card">
+                            <div style="text-align: center; margin-bottom: 1.3rem;">
+                                <h2 style="font-weight: 800; font-size: 1.5rem; color: var(--neon-green);">Welcome Back</h2>
+                                <p style="font-size: 0.85rem; color: var(--text-dim); margin-top: 0.2rem;">Sign in to access your notes, feed, and messages</p>
+                            </div>
+                            ${renderAlerts()}
+                            <form onsubmit="handleLogin(event)">
+                                <label style="font-size: 0.8rem; font-weight: 600; color: var(--text-dim); display:block; margin-bottom: 0.3rem;">Username</label>
+                                <input type="text" id="loginUser" class="form-control" placeholder="Enter your username (e.g. shoyab55555)" required autocomplete="off">
+                                <label style="font-size: 0.8rem; font-weight: 600; color: var(--text-dim); display:block; margin-bottom: 0.3rem;">Password</label>
+                                <input type="password" id="loginPass" class="form-control" placeholder="Enter your password" required>
+                                <button type="submit" class="btn" style="width: 100%; margin-top: 0.4rem;">Sign In to Portal</button>
+                            </form>
+                            <div style="margin-top: 1.2rem; border-top: 1px solid var(--card-border); padding-top: 1.1rem; text-align: center;">
+                                <button onclick="handleGoogleMock()" class="btn btn-outline" style="width: 100%;">
+                                    <span>Sign In with Google / Gmail (Students)</span>
+                                </button>
+                            </div>
+                            <p style="margin-top: 1.2rem; text-align: center; font-size: 0.88rem; color: var(--text-dim);">
+                                New student? <a onclick="navigate('register')" style="color: var(--neon-yellow); cursor: pointer; font-weight: 700;">Create an account</a>
+                            </p>
+                            <p style="margin-top: 0.9rem; text-align: center; font-size: 0.72rem; color: var(--text-dim); line-height: 1.4;">
+                                By signing in, you agree to our <a onclick="navigate('terms')" style="color: var(--neon-green); cursor: pointer;">Terms &amp; Conditions</a> and <a onclick="navigate('privacy')" style="color: var(--neon-yellow); cursor: pointer;">Privacy Policy</a>.
+                            </p>
+                        </div>
+                    `;
+                    break;
+
+                case 'register':
+                    app.innerHTML = `
+                        <div style="max-width: 500px; margin: 1.2rem auto;" class="card">
+                            <h2 style="margin-bottom: 0.3rem; font-weight: 800; color: var(--neon-yellow);">Create Student Account</h2>
+                            <p style="font-size: 0.85rem; color: var(--text-dim); margin-bottom: 1.2rem;">Fill in your academic details to join the student network</p>
+                            ${renderAlerts()}
+                            <form onsubmit="handleRegister(event)">
+                                <div class="two-col" style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px;">
+                                    <div>
+                                        <label style="font-size: 0.8rem; font-weight: 600; color: var(--text-dim); display:block; margin-bottom: 0.25rem;">Username</label>
+                                        <input type="text" id="regUser" class="form-control" placeholder="e.g. rahul_cs" required>
+                                    </div>
+                                    <div>
+                                        <label style="font-size: 0.8rem; font-weight: 600; color: var(--text-dim); display:block; margin-bottom: 0.25rem;">Gmail / Email</label>
+                                        <input type="email" id="regEmail" class="form-control" placeholder="student@gmail.com" required>
+                                    </div>
+                                </div>
+                                <label style="font-size: 0.8rem; font-weight: 600; color: var(--text-dim); display:block; margin-bottom: 0.25rem;">Password</label>
+                                <input type="password" id="regPass" class="form-control" placeholder="Create a strong password (min 6 chars)" required>
+                                <label style="font-size: 0.8rem; font-weight: 600; color: var(--text-dim); display:block; margin-bottom: 0.25rem;">Institution / College</label>
+                                <input type="text" id="regInst" class="form-control" placeholder="e.g. University of Technology">
+                                <div class="two-col" style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px;">
+                                    <div>
+                                        <label style="font-size: 0.8rem; font-weight: 600; color: var(--text-dim); display:block; margin-bottom: 0.25rem;">Education Detail</label>
+                                        <input type="text" id="regEdu" class="form-control" placeholder="B.Sc. Computer Science">
+                                    </div>
+                                    <div>
+                                        <label style="font-size: 0.8rem; font-weight: 600; color: var(--text-dim); display:block; margin-bottom: 0.25rem;">Achievements</label>
+                                        <input type="text" id="regAch" class="form-control" placeholder="Dean Honors, Hackathon Winner">
+                                    </div>
+                                </div>
+                                <label style="font-size: 0.8rem; font-weight: 600; color: var(--text-dim); display:block; margin-bottom: 0.25rem;">Profile Picture (PNG, JPG, WEBP)</label>
+                                <input type="file" id="regAvatar" class="form-control" accept=".png,.jpg,.jpeg,.gif,.webp,image/*">
+                                <div style="margin: 0.6rem 0 1rem; display: flex; gap: 8px; align-items: center;">
+                                    <input type="checkbox" required style="width: 16px; height: 16px; accent-color: var(--neon-green);">
+                                    <label style="font-size: 0.82rem; color: var(--text-dim);">I accept the <a onclick="navigate('terms')" style="color: var(--neon-green); cursor:pointer;">Terms</a> and <a onclick="navigate('privacy')" style="color: var(--neon-yellow); cursor:pointer;">Privacy Policy</a>.</label>
+                                </div>
+                                <button type="submit" class="btn" style="width: 100%;">Complete Registration</button>
+                            </form>
+                            <p style="margin-top: 1rem; text-align: center; font-size: 0.88rem; color: var(--text-dim);">
+                                Already registered? <a onclick="navigate('login')" style="color: var(--neon-green); cursor: pointer; font-weight: 700;">Sign In</a>
+                            </p>
+                        </div>
+                    `;
+                    break;
+
+                case 'feed': {
+                    const recentNotesHtml = db.notes.slice(0, 10).map(n => {
+                        const author = db.users.find(u => u.id === n.user_id);
+                        return `
+                            <div class="reel-card">
+                                <div style="font-size: 0.78rem; color: var(--neon-green); font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">${escapeHtml(n.title)}</div>
+                                <div style="font-size: 0.7rem; color: var(--text-dim); margin: 2px 0;">${escapeHtml(n.subject)}</div>
+                                <div style="font-size: 0.65rem; color: var(--neon-purple); font-weight: 600;">@${escapeHtml(author ? author.username : 'student')}</div>
+                                ${n.fileData
+                                    ? `<a href="${n.fileData}" download="${escapeHtml(n.fileName || 'note.pdf')}" class="btn btn-outline" style="padding: 0.2rem 0.4rem; font-size: 0.68rem; margin-top: 6px; width: 100%;">Open PDF</a>`
+                                    : `<button onclick="navigate('notes')" class="btn btn-outline" style="padding: 0.2rem 0.4rem; font-size: 0.68rem; margin-top: 6px; width: 100%;">View Vault</button>`}
+                            </div>
+                        `;
+                    }).join('') || `<div style="font-size: 0.82rem; color: var(--text-dim);">No PDF notes shared yet. Upload one from the PDF Notes tab!</div>`;
+
+                    const postsHtml = db.posts.map(p => {
+                        const author = db.users.find(u => u.id === p.author_id) || { username: 'unknown', avatar: '' };
+                        const userLiked = p.likes.includes(currentUser.id);
+                        const commentsHtml = p.comments.map(c => {
+                            const cUser = db.users.find(u => u.id === c.author_id) || { username: 'unknown' };
+                            return `
+                                <div style="font-size: 0.86rem; margin-bottom: 0.4rem;">
+                                    <a onclick="navigate('profile', '${escapeHtml(cUser.username)}')" style="color: var(--neon-green); font-weight: 700; cursor: pointer;">${escapeHtml(cUser.username)}:</a> ${escapeHtml(c.content)}
+                                </div>
+                            `;
+                        }).join('') || `<div style="font-size: 0.82rem; color: var(--text-dim); margin-bottom: 0.4rem;">No comments yet. Start the discussion!</div>`;
+
+                        return `
+                            <div class="card" id="post-${p.id}">
+                                <div style="display: flex; gap: 10px; align-items: center; margin-bottom: 0.9rem;">
+                                    <img src="${avatarSrc(author)}" class="avatar-ring" style="width: 42px; height: 42px;">
+                                    <div>
+                                        <a onclick="navigate('profile', '${escapeHtml(author.username)}')" style="color: var(--text-main); cursor: pointer; font-weight: 700; font-size: 1rem;">${escapeHtml(author.username)}</a>
+                                        <div style="font-size: 0.72rem; color: var(--text-dim);">${escapeHtml(p.created_at)}</div>
+                                    </div>
+                                </div>
+                                <p style="font-size: 0.98rem; line-height: 1.55; margin-bottom: 0.9rem; white-space: pre-line;">${escapeHtml(p.content)}</p>
+                                ${p.mediaData ? `<div style="margin-bottom: 0.9rem;"><img src="${p.mediaData}" alt="Attached post picture" class="post-image"></div>` : ''}
+                                ${p.pdfData ? `
+                                    <div style="margin-bottom: 0.9rem; background: rgba(0,0,0,0.2); padding: 0.65rem 0.9rem; border-radius: 10px; border: 1px solid var(--card-border); display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px;">
+                                        <span style="font-size: 0.84rem; font-weight: 700; color: var(--neon-yellow);">Attached Study PDF (${escapeHtml(p.pdfName || 'document.pdf')})</span>
+                                        <a href="${p.pdfData}" download="${escapeHtml(p.pdfName || 'document.pdf')}" class="btn btn-outline" style="padding: 0.3rem 0.85rem; font-size: 0.78rem;">Download PDF</a>
+                                    </div>` : ''}
+                                <div style="display: flex; gap: 0.7rem; border-top: 1px solid var(--card-border); padding-top: 0.75rem; flex-wrap: wrap;">
+                                    <button onclick="handleToggleLike(${p.id})" class="btn ${userLiked ? '' : 'btn-outline'}" style="padding: 0.3rem 0.8rem; font-size: 0.78rem;">
+                                        &#9829; ${p.likes.length} Likes
+                                    </button>
+                                    <button onclick="navigator.clipboard.writeText(window.location.href + '#post-${p.id}'); alert('Post link copied!');" class="btn btn-outline" style="padding: 0.3rem 0.8rem; font-size: 0.78rem;">
+                                        Share Link
+                                    </button>
+                                </div>
+                                <div style="margin-top: 0.9rem; background: rgba(0,0,0,0.2); padding: 0.8rem; border-radius: 10px; border: 1px solid var(--card-border);">
+                                    <div style="font-size: 0.75rem; font-weight: 700; color: var(--neon-yellow); margin-bottom: 0.4rem; text-transform: uppercase;">Comments</div>
+                                    ${commentsHtml}
+                                    <form onsubmit="handleAddComment(event, ${p.id})" style="display: flex; gap: 6px; margin-top: 0.5rem;">
+                                        <input type="text" id="comment-${p.id}" class="form-control" placeholder="Add a comment..." required style="margin-bottom: 0; padding: 0.45rem 0.75rem; font-size: 0.82rem;">
+                                        <button type="submit" class="btn" style="padding: 0.45rem 0.9rem; font-size: 0.8rem;">Send</button>
+                                    </form>
+                                </div>
+                            </div>
+                        `;
+                    }).join('');
+
+                    app.innerHTML = `
+                        <div style="max-width: 720px; margin: auto;">
+                            ${renderAlerts()}
+                            <div class="card" style="padding: 1.2rem; margin-bottom: 1.4rem;">
+                                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.75rem;">
+                                    <h4 style="font-size: 0.82rem; color: var(--neon-yellow); text-transform: uppercase; letter-spacing: 0.8px; font-weight: 800;">Recent Uploaded PDF Notes</h4>
+                                    <a onclick="navigate('notes')" style="font-size: 0.78rem; color: var(--neon-green); cursor: pointer; font-weight: 600;">+ Upload Note</a>
+                                </div>
+                                <div style="display: flex; gap: 12px; overflow-x: auto; padding-bottom: 4px;">${recentNotesHtml}</div>
+                            </div>
+
+                            <div class="card">
+                                <h3 style="margin-bottom: 0.75rem; font-weight: 700; font-size: 1.05rem; color: var(--neon-green);">Publish Study Post, Picture or PDF</h3>
+                                <form onsubmit="handleCreatePost(event)">
+                                    <textarea id="postContent" class="form-control" rows="3" placeholder="Ask a question, share diagrams/pictures, attach a lecture PDF, or post an announcement..." required style="margin-bottom: 0.7rem; resize: vertical;"></textarea>
+                                    <div class="publish-grid" style="display: grid; grid-template-columns: 1fr 1fr auto; gap: 10px; align-items: center;">
+                                        <div>
+                                            <label style="font-size: 0.74rem; color: var(--neon-yellow); font-weight: 700; display: block; margin-bottom: 3px;">Attach Picture (JPG/PNG/WEBP)</label>
+                                            <input type="file" id="postPhoto" class="form-control" accept=".png,.jpg,.jpeg,.gif,.webp,image/*" style="margin-bottom: 0; font-size: 0.78rem; padding: 0.45rem;">
+                                        </div>
+                                        <div>
+                                            <label style="font-size: 0.74rem; color: var(--neon-green); font-weight: 700; display: block; margin-bottom: 3px;">Attach PDF Document (.pdf)</label>
+                                            <input type="file" id="postPdf" class="form-control" accept=".pdf,application/pdf" style="margin-bottom: 0; font-size: 0.78rem; padding: 0.45rem;">
+                                        </div>
+                                        <button type="submit" class="btn" style="align-self: flex-end;">Publish</button>
+                                    </div>
+                                </form>
+                            </div>
+                            ${postsHtml}
+                        </div>
+                    `;
+                    break;
+                }
+
+                case 'notes': {
+                    const myNotes = db.notes.filter(n => n.user_id === currentUser.id);
+                    const notesHtml = myNotes.map(n => `
+                        <div class="card">
+                            <div style="display: flex; justify-content: space-between; align-items: start; gap: 8px; flex-wrap: wrap;">
+                                <div>
+                                    <h4 style="font-weight: 700; font-size: 1.05rem; color: var(--neon-green);">${escapeHtml(n.title)}</h4>
+                                    <span style="color: var(--neon-yellow); font-size: 0.8rem; font-weight: 700;">Subject: ${escapeHtml(n.subject)}</span>
+                                </div>
+                                ${n.fileData
+                                    ? `<a href="${n.fileData}" download="${escapeHtml(n.fileName || 'note.pdf')}" class="btn btn-outline" style="padding: 0.3rem 0.8rem; font-size: 0.78rem;">View PDF</a>`
+                                    : `<span style="font-size: 0.76rem; color: var(--text-dim);">Sample Note</span>`}
+                            </div>
+                            <p style="margin-top: 0.5rem; color: var(--text-dim); font-size: 0.88rem;">${escapeHtml(n.description)}</p>
+                            <div style="font-size: 0.72rem; color: var(--text-dim); margin-top: 0.7rem;">Uploaded: ${escapeHtml(n.uploaded_at)}</div>
+                        </div>
+                    `).join('') || `<div class="card" style="color: var(--text-dim); text-align: center;">You haven't uploaded any PDF notes yet.</div>`;
+
+                    app.innerHTML = `
+                        ${renderAlerts()}
+                        <div style="display: grid; grid-template-columns: 1fr 1.7fr; gap: 1.4rem;" class="notes-grid">
+                            <div class="card" style="height: fit-content;">
+                                <h3 style="margin-bottom: 0.9rem; font-weight: 800; font-size: 1.1rem; color: var(--neon-green);">Upload PDF Note</h3>
+                                <form onsubmit="handleUploadNote(event)">
+                                    <label style="font-size: 0.8rem; font-weight: 600; color: var(--text-dim); display:block; margin-bottom: 0.25rem;">Note Title</label>
+                                    <input type="text" id="noteTitle" class="form-control" placeholder="e.g. Data Structures Unit 2" required>
+                                    <label style="font-size: 0.8rem; font-weight: 600; color: var(--text-dim); display:block; margin-bottom: 0.25rem;">Subject Code / Name</label>
+                                    <input type="text" id="noteSubject" class="form-control" placeholder="e.g. CS-204" required>
+                                    <label style="font-size: 0.8rem; font-weight: 600; color: var(--text-dim); display:block; margin-bottom: 0.25rem;">Description</label>
+                                    <textarea id="noteDesc" class="form-control" rows="2" placeholder="Key topics covered..." style="resize:vertical;"></textarea>
+                                    <label style="font-size: 0.8rem; font-weight: 600; color: var(--text-dim); display:block; margin-bottom: 0.25rem;">PDF Document (.pdf)</label>
+                                    <input type="file" id="noteFile" class="form-control" accept=".pdf,application/pdf" required style="font-size: 0.82rem;">
+                                    <button type="submit" class="btn" style="width: 100%;">Save to Vault</button>
+                                </form>
+                            </div>
+                            <div>
+                                <h3 style="margin-bottom: 0.9rem; font-weight: 800; font-size: 1.1rem; color: var(--neon-yellow);">Your PDF Notes Vault</h3>
+                                ${notesHtml}
+                            </div>
+                        </div>
+                    `;
+                    break;
+                }
+
+                case 'profile': {
+                    const target = db.users.find(u => u.username === state.param) || currentUser;
+                    const followersCount = db.follows.filter(f => f.followed_id === target.id).length;
+                    const followingCount = db.follows.filter(f => f.follower_id === target.id).length;
+                    const isFollowing = db.follows.some(f => f.follower_id === currentUser.id && f.followed_id === target.id);
+
+                    app.innerHTML = `
+                        <div class="card">
+                            <div style="display: flex; gap: 1.8rem; align-items: flex-start; flex-wrap: wrap;">
+                                <img src="${avatarSrc(target)}" class="avatar-ring" style="width: 105px; height: 105px; border-width: 3px;">
+                                <div style="flex: 1; min-width: 240px;">
+                                    <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px;">
+                                        <div>
+                                            <h2 style="font-weight: 800; font-size: 1.4rem; color: var(--neon-green);">${escapeHtml(target.username)}</h2>
+                                            <p style="color: var(--neon-yellow); font-size: 0.86rem; font-weight: 600;">${escapeHtml(target.institution)}</p>
+                                        </div>
+                                        ${currentUser.id === target.id ? `<button onclick="navigate('edit_profile')" class="btn btn-outline" style="padding: 0.35rem 0.9rem; font-size: 0.8rem;">Edit Profile</button>` : ''}
+                                    </div>
+                                    <p style="margin: 0.6rem 0; font-size: 0.92rem; line-height: 1.5;">${escapeHtml(target.bio)}</p>
+                                    <div class="two-col" style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 0.8rem; font-size: 0.85rem; background: rgba(0,0,0,0.2); padding: 0.8rem; border-radius: 10px; border: 1px solid var(--card-border);">
+                                        <div><strong style="color: var(--neon-green); display: block; margin-bottom: 2px;">Education</strong> ${escapeHtml(target.education)}</div>
+                                        <div><strong style="color: var(--neon-yellow); display: block; margin-bottom: 2px;">Achievements</strong> ${escapeHtml(target.achievements)}</div>
+                                    </div>
+                                    <div style="display: flex; gap: 1.5rem; margin-top: 1rem; font-weight: 700; font-size: 0.92rem;">
+                                        <a onclick="navigate('followers', '${escapeHtml(target.username)}')" style="color: var(--text-main); cursor: pointer;">Followers: <span style="color: var(--neon-green);">${followersCount}</span></a>
+                                        <a onclick="navigate('following', '${escapeHtml(target.username)}')" style="color: var(--text-main); cursor: pointer;">Following: <span style="color: var(--neon-yellow);">${followingCount}</span></a>
+                                    </div>
+                                    ${currentUser.id !== target.id ? `
+                                        <div style="margin-top: 1.2rem; display: flex; gap: 8px;">
+                                            <button onclick="handleToggleFollow(${target.id}, '${escapeHtml(target.username)}')" class="btn ${isFollowing ? 'btn-outline' : ''}" style="padding: 0.4rem 1.2rem;">
+                                                ${isFollowing ? 'Unfollow' : 'Follow'}
+                                            </button>
+                                            <button onclick="navigate('chat', ${target.id})" class="btn btn-outline" style="padding: 0.4rem 1.2rem;">Message</button>
+                                        </div>` : ''}
+                                </div>
+                            </div>
+                        </div>
+                    `;
+                    break;
+                }
+
+                case 'edit_profile':
+                    app.innerHTML = `
+                        <div style="max-width: 560px; margin: auto;" class="card">
+                            <h2 style="margin-bottom: 1.1rem; font-weight: 800; color: var(--neon-green);">Edit Profile Details</h2>
+                            ${renderAlerts()}
+                            <form onsubmit="handleEditProfile(event)">
+                                <label style="font-size: 0.8rem; font-weight: 600; color: var(--text-dim); display:block; margin-bottom: 0.25rem;">Institution / College</label>
+                                <input type="text" id="editInst" class="form-control" value="${escapeHtml(currentUser.institution)}">
+                                <label style="font-size: 0.8rem; font-weight: 600; color: var(--text-dim); display:block; margin-bottom: 0.25rem;">Bio / About Me</label>
+                                <textarea id="editBio" class="form-control" rows="2" style="resize:vertical;">${escapeHtml(currentUser.bio)}</textarea>
+                                <label style="font-size: 0.8rem; font-weight: 600; color: var(--text-dim); display:block; margin-bottom: 0.25rem;">Education Detail</label>
+                                <input type="text" id="editEdu" class="form-control" value="${escapeHtml(currentUser.education)}">
+                                <label style="font-size: 0.8rem; font-weight: 600; color: var(--text-dim); display:block; margin-bottom: 0.25rem;">Achievements &amp; Awards</label>
+                                <input type="text" id="editAch" class="form-control" value="${escapeHtml(currentUser.achievements)}">
+                                <label style="font-size: 0.8rem; font-weight: 600; color: var(--text-dim); display:block; margin-bottom: 0.25rem;">Update Profile Picture</label>
+                                <input type="file" id="editAvatar" class="form-control" accept=".png,.jpg,.jpeg,.gif,.webp,image/*" style="font-size: 0.82rem;">
+                                <div style="display: flex; gap: 8px; margin-top: 0.9rem;">
+                                    <button type="submit" class="btn">Save Changes</button>
+                                    <button type="button" onclick="navigate('profile', '${escapeHtml(currentUser.username)}')" class="btn btn-outline">Cancel</button>
+                                </div>
+                            </form>
+                        </div>
+                    `;
+                    break;
+
+                case 'followers':
+                case 'following': {
+                    const target = db.users.find(u => u.username === state.param) || currentUser;
+                    const isOwner = currentUser.id === target.id;
+                    const listIds = state.route === 'followers'
+                        ? db.follows.filter(f => f.followed_id === target.id).map(f => f.follower_id)
+                        : db.follows.filter(f => f.follower_id === target.id).map(f => f.followed_id);
+                    const users = db.users.filter(u => listIds.includes(u.id));
+                    const title = state.route === 'followers' ? 'Followers' : 'Following';
+
+                    app.innerHTML = `
+                        <div class="card">
+                            <h2 style="margin-bottom: 1.1rem; font-weight: 800; color: var(--neon-yellow);">${title} &bull; ${escapeHtml(target.username)}</h2>
+                            ${users.map(u => `
+                                <div style="display: flex; justify-content: space-between; align-items: center; padding: 0.75rem 0; border-bottom: 1px solid var(--card-border); flex-wrap: wrap; gap: 8px;">
+                                    <div style="display: flex; gap: 10px; align-items: center;">
+                                        <img src="${avatarSrc(u)}" class="avatar-ring" style="width: 40px; height: 40px;">
+                                        <div>
+                                            <h4 style="font-weight: 700; font-size: 0.95rem;"><a onclick="navigate('profile', '${escapeHtml(u.username)}')" style="color: var(--text-main); cursor: pointer;">${escapeHtml(u.username)}</a></h4>
+                                            <span style="font-size: 0.76rem; color: var(--text-dim);">${escapeHtml(u.institution)}</span>
+                                        </div>
+                                    </div>
+                                    <div style="display: flex; gap: 6px; flex-wrap: wrap;">
+                                        <button onclick="navigate('profile', '${escapeHtml(u.username)}')" class="btn btn-outline" style="padding: 0.25rem 0.65rem; font-size: 0.72rem;">Profile</button>
+                                        <button onclick="navigate('chat', ${u.id})" class="btn btn-outline" style="padding: 0.25rem 0.65rem; font-size: 0.72rem;">Chat</button>
+                                        ${isOwner && state.route === 'followers' ? `<button onclick="handleRemoveFollower(${u.id})" class="btn btn-danger" style="padding: 0.25rem 0.65rem; font-size: 0.72rem;">Remove</button>` : ''}
+                                        ${isOwner && state.route === 'following' ? `<button onclick="handleToggleFollow(${u.id}, '${escapeHtml(target.username)}', 'following')" class="btn btn-danger" style="padding: 0.25rem 0.65rem; font-size: 0.72rem;">Unfollow</button>` : ''}
+                                    </div>
+                                </div>
+                            `).join('') || `<p style="color: var(--text-dim); text-align: center; padding: 1.2rem;">No users in this list yet.</p>`}
+                            <div style="margin-top: 1.2rem;">
+                                <button onclick="navigate('profile', '${escapeHtml(target.username)}')" class="btn btn-outline" style="font-size: 0.8rem;">Back to Profile</button>
+                            </div>
+                        </div>
+                    `;
+                    break;
+                }
+
+                case 'messages': {
+                    const contactIds = new Set();
+                    db.follows.forEach(f => {
+                        if (f.follower_id === currentUser.id) contactIds.add(f.followed_id);
+                        if (f.followed_id === currentUser.id) contactIds.add(f.follower_id);
+                    });
+                    const contacts = db.users.filter(u => contactIds.has(u.id) && u.id !== currentUser.id);
+
+                    app.innerHTML = `
+                        <div class="card">
+                            <h2 style="margin-bottom: 0.3rem; font-weight: 800; color: var(--neon-green);">Direct Messages</h2>
+                            <p style="color: var(--text-dim); font-size: 0.86rem; margin-bottom: 1.2rem;">Chat privately with your followers and people you follow.</p>
+                            ${contacts.map(u => `
+                                <div style="display: flex; justify-content: space-between; align-items: center; padding: 0.75rem 0; border-bottom: 1px solid var(--card-border);">
+                                    <div style="display: flex; gap: 10px; align-items: center;">
+                                        <img src="${avatarSrc(u)}" class="avatar-ring" style="width: 40px; height: 40px;">
+                                        <div>
+                                            <h4 style="font-weight: 700; font-size: 0.95rem;"><a onclick="navigate('profile', '${escapeHtml(u.username)}')" style="color: var(--text-main); cursor: pointer;">${escapeHtml(u.username)}</a></h4>
+                                            <span style="font-size: 0.76rem; color: var(--text-dim);">${escapeHtml(u.institution)}</span>
+                                        </div>
+                                    </div>
+                                    <button onclick="navigate('chat', ${u.id})" class="btn" style="padding: 0.3rem 0.85rem; font-size: 0.78rem;">Open Chat</button>
+                                </div>
+                            `).join('') || `<p style="color: var(--text-dim); text-align: center; padding: 1.2rem;">Follow students from the Search tab to start chatting!</p>`}
+                        </div>
+                    `;
+                    break;
+                }
+
+                case 'chat': {
+                    const otherUser = db.users.find(u => u.id === Number(state.param));
+                    if (!otherUser) { navigate('messages'); return; }
+                    const msgs = db.messages.filter(m =>
+                        (m.sender_id === currentUser.id && m.receiver_id === otherUser.id) ||
+                        (m.sender_id === otherUser.id && m.receiver_id === currentUser.id)
+                    );
+
+                    app.innerHTML = `
+                        <div class="card" style="display: flex; flex-direction: column; height: 480px;">
+                            <div style="display: flex; align-items: center; gap: 10px; border-bottom: 1px solid var(--card-border); padding-bottom: 0.9rem; margin-bottom: 0.9rem;">
+                                <img src="${avatarSrc(otherUser)}" class="avatar-ring" style="width: 38px; height: 38px;">
+                                <div>
+                                    <h3 style="font-size: 1.05rem; font-weight: 700;"><a onclick="navigate('profile', '${escapeHtml(otherUser.username)}')" style="color: var(--neon-green); cursor: pointer;">${escapeHtml(otherUser.username)}</a></h3>
+                                    <span style="font-size: 0.72rem; color: var(--text-dim);">${escapeHtml(otherUser.institution)}</span>
+                                </div>
+                            </div>
+                            <div id="chat-box" style="flex: 1; overflow-y: auto; padding-right: 8px; display: flex; flex-direction: column; gap: 8px; margin-bottom: 0.9rem;">
+                                ${msgs.map(m => `
+                                    <div style="max-width: 75%; padding: 0.65rem 0.95rem; border-radius: 10px; animation: fadeInUp 0.25s ease; ${m.sender_id === currentUser.id
+                                        ? 'align-self: flex-end; background: linear-gradient(135deg, var(--neon-green), var(--neon-yellow)); color: #04060b; font-weight: 600;'
+                                        : 'align-self: flex-start; background: rgba(0,0,0,0.3); border: 1px solid var(--card-border); color: var(--text-main);'}">
+                                        <div style="font-size: 0.9rem; word-break: break-word;">${escapeHtml(m.content)}</div>
+                                        <div style="font-size: 0.62rem; opacity: 0.75; margin-top: 3px; text-align: right;">${escapeHtml(m.timestamp)}</div>
+                                    </div>
+                                `).join('') || `<p style="color: var(--text-dim); text-align: center; margin: auto;">No messages yet. Say hello!</p>`}
+                            </div>
+                            <form onsubmit="handleSendMessage(event, ${otherUser.id})" style="display: flex; gap: 8px;">
+                                <input type="text" id="chatInput" class="form-control" placeholder="Write your message..." required style="margin-bottom: 0;" autocomplete="off">
+                                <button type="submit" class="btn" style="white-space: nowrap;">Send</button>
+                            </form>
+                        </div>
+                    `;
+                    const box = document.getElementById('chat-box');
+                    if (box) box.scrollTop = box.scrollHeight;
+                    break;
+                }
+
+                case 'notifications': {
+                    const myNotifs = db.notifications.filter(n => n.user_id === currentUser.id);
+                    app.innerHTML = `
+                        <div class="card">
+                            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.1rem; flex-wrap: wrap; gap: 8px;">
+                                <h2 style="font-weight: 800; color: var(--neon-green); font-size: 1.3rem;">Notifications &amp; Alerts</h2>
+                                <button onclick="handleMarkNotifsRead()" class="btn btn-outline" style="padding: 0.3rem 0.8rem; font-size: 0.78rem;">Mark All Read</button>
+                            </div>
+                            ${myNotifs.map(n => {
+                                const actor = db.users.find(u => u.id === n.actor_id) || { username: 'student', avatar: '' };
+                                const verbText = n.verb === 'followed' ? 'started following you.'
+                                    : n.verb === 'liked' ? 'liked your post.'
+                                    : n.verb === 'commented' ? 'commented on your post.'
+                                    : 'sent you a direct message.';
+                                return `
+                                    <div style="display: flex; align-items: center; justify-content: space-between; padding: 0.75rem; border-bottom: 1px solid var(--card-border); flex-wrap: wrap; gap: 8px; ${!n.is_read ? 'background: rgba(57, 255, 20, 0.05); border-left: 3px solid var(--neon-green); border-radius: 8px;' : ''}">
+                                        <div style="display: flex; gap: 10px; align-items: center;">
+                                            <img src="${avatarSrc(actor)}" class="avatar-ring" style="width: 38px; height: 38px;">
+                                            <div>
+                                                <div style="font-size: 0.9rem;"><strong style="color: var(--neon-green);">${escapeHtml(actor.username)}</strong> ${verbText}</div>
+                                                <span style="font-size: 0.72rem; color: var(--text-dim);">${escapeHtml(n.timestamp)}</span>
+                                            </div>
+                                        </div>
+                                        <div>
+                                            ${n.verb === 'followed' ? `<button onclick="navigate('profile', '${escapeHtml(actor.username)}')" class="btn btn-outline" style="padding: 0.25rem 0.65rem; font-size: 0.72rem;">Profile</button>` : ''}
+                                            ${n.verb === 'messaged' ? `<button onclick="navigate('chat', ${actor.id})" class="btn btn-outline" style="padding: 0.25rem 0.65rem; font-size: 0.72rem;">Reply</button>` : ''}
+                                            ${(n.verb === 'liked' || n.verb === 'commented') ? `<button onclick="navigate('feed')" class="btn btn-outline" style="padding: 0.25rem 0.65rem; font-size: 0.72rem;">View Feed</button>` : ''}
+                                        </div>
+                                    </div>
+                                `;
+                            }).join('') || `<p style="color: var(--text-dim); text-align: center; padding: 1.5rem;">You're all caught up! No notifications yet.</p>`}
+                        </div>
+                    `;
+                    break;
+                }
+
+                case 'search': {
+                    const q = state.searchQuery.trim().toLowerCase();
+                    const results = q ? db.users.filter(u =>
+                        u.username.toLowerCase().includes(q) ||
+                        u.institution.toLowerCase().includes(q) ||
+                        u.education.toLowerCase().includes(q) ||
+                        u.achievements.toLowerCase().includes(q)
+                    ) : db.users;
+
+                    app.innerHTML = `
+                        <div class="card">
+                            <h3 style="margin-bottom: 0.9rem; font-weight: 800; font-size: 1.1rem; color: var(--neon-green);">Search Student Directory</h3>
+                            <form onsubmit="handleSearch(event)" style="display: flex; gap: 8px;">
+                                <input type="text" id="searchInput" class="form-control" placeholder="Search by username, college, education, achievements..." value="${escapeHtml(state.searchQuery)}" style="margin-bottom: 0;">
+                                <button type="submit" class="btn" style="white-space: nowrap;">Search</button>
+                            </form>
+                        </div>
+                        ${results.map(u => `
+                            <div class="card" style="display: flex; justify-content: space-between; align-items: center; padding: 1.1rem; flex-wrap: wrap; gap: 10px;">
+                                <div style="display: flex; gap: 12px; align-items: center;">
+                                    <img src="${avatarSrc(u)}" class="avatar-ring" style="width: 44px; height: 44px;">
+                                    <div>
+                                        <h4 style="font-weight: 700; font-size: 1rem;"><a onclick="navigate('profile', '${escapeHtml(u.username)}')" style="color: var(--neon-green); cursor: pointer;">${escapeHtml(u.username)}</a></h4>
+                                        <div style="font-size: 0.8rem; color: var(--neon-yellow); font-weight: 600;">${escapeHtml(u.institution)} &bull; ${escapeHtml(u.education)}</div>
+                                        <div style="font-size: 0.74rem; color: var(--text-dim);">Achievements: ${escapeHtml(u.achievements)}</div>
+                                    </div>
+                                </div>
+                                <div style="display: flex; gap: 6px;">
+                                    <button onclick="navigate('profile', '${escapeHtml(u.username)}')" class="btn btn-outline" style="padding: 0.3rem 0.8rem; font-size: 0.78rem;">Profile</button>
+                                    <button onclick="navigate('chat', ${u.id})" class="btn" style="padding: 0.3rem 0.8rem; font-size: 0.78rem;">Message</button>
+                                </div>
+                            </div>
+                        `).join('') || `<div class="card" style="text-align: center; color: var(--text-dim);">No student profiles matched "${escapeHtml(state.searchQuery)}".</div>`}
+                    `;
+                    break;
+                }
+
+                case 'admin': {
+                    const q = state.adminQuery.trim().toLowerCase();
+                    const users = q ? db.users.filter(u =>
+                        u.username.toLowerCase().includes(q) ||
+                        u.email.toLowerCase().includes(q) ||
+                        u.education.toLowerCase().includes(q)
+                    ) : db.users;
+
+                    app.innerHTML = `
+                        <div class="card">
+                            <h2 style="font-weight: 800; color: var(--neon-yellow); margin-bottom: 1.3rem; font-size: 1.3rem;">Administrator Control Panel (shoyab55555)</h2>
+                            ${renderAlerts()}
+                            <div style="margin-bottom: 1.5rem; background: rgba(0,0,0,0.2); padding: 1.1rem; border-radius: 12px; border: 1px solid var(--card-border); display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px;">
+                                <div>
+                                    <h4 style="font-weight: 700; color: var(--neon-green);">Database Engine (IndexedDB)</h4>
+                                    <div style="font-size: 0.78rem; color: var(--text-dim); margin-top: 2px;">
+                                        Users: ${db.users.length} &bull; Posts: ${db.posts.length} &bull; PDF Notes: ${db.notes.length} &bull; Messages: ${db.messages.length}
+                                    </div>
+                                </div>
+                                <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+                                    <button type="button" onclick="exportDatabaseJSON()" class="btn btn-outline" style="padding: 0.35rem 0.85rem; font-size: 0.78rem;">Export JSON Backup</button>
+                                    <label class="btn btn-outline" style="padding: 0.35rem 0.85rem; font-size: 0.78rem; cursor: pointer;">
+                                        Import JSON
+                                        <input type="file" accept=".json,application/json" onchange="importDatabaseJSON(event)" style="display:none;">
+                                    </label>
+                                    <button type="button" onclick="resetDatabase()" class="btn btn-danger" style="padding: 0.35rem 0.85rem; font-size: 0.78rem;">Reset DB</button>
+                                </div>
+                            </div>
+                            <div style="margin-bottom: 1.5rem; background: rgba(0,0,0,0.2); padding: 1.1rem; border-radius: 12px; border: 1px solid var(--card-border);">
+                                <h4 style="font-weight: 700; margin-bottom: 0.6rem; color: var(--neon-green);">Add New Student Account</h4>
+                                <form onsubmit="handleAdminAddUser(event)" class="admin-grid" style="display: grid; grid-template-columns: repeat(3, 1fr) auto; gap: 8px;">
+                                    <input type="text" id="admUser" class="form-control" placeholder="Username" required style="margin-bottom:0;">
+                                    <input type="email" id="admEmail" class="form-control" placeholder="Email" required style="margin-bottom:0;">
+                                    <input type="password" id="admPass" class="form-control" placeholder="Password" required style="margin-bottom:0;">
+                                    <button type="submit" class="btn">Add User</button>
+                                </form>
+                            </div>
+                            <div style="margin-bottom: 1.5rem; background: rgba(0,0,0,0.2); padding: 1.1rem; border-radius: 12px; border: 1px solid var(--card-border);">
+                                <h4 style="font-weight: 700; margin-bottom: 0.6rem; color: var(--neon-yellow);">Search &amp; Filter Users</h4>
+                                <form onsubmit="handleAdminSearch(event)" style="display: flex; gap: 8px; flex-wrap: wrap;">
+                                    <input type="text" id="admSearch" class="form-control" placeholder="Search by username, email, education..." value="${escapeHtml(state.adminQuery)}" style="margin-bottom:0; flex:1; min-width: 200px;">
+                                    <button type="submit" class="btn">Search</button>
+                                    ${state.adminQuery ? `<button type="button" onclick="state.adminQuery=''; render();" class="btn btn-outline">Reset</button>` : ''}
+                                </form>
+                            </div>
+                            <h3 style="font-weight: 700; margin-bottom: 0.9rem; font-size: 1.05rem; color: var(--neon-green);">Registered Users &amp; Profile Database</h3>
+                            <div style="overflow-x: auto;">
+                                <table style="width: 100%; border-collapse: collapse; margin-bottom: 1.8rem; font-size: 0.85rem; min-width: 600px;">
+                                    <thead>
+                                        <tr style="border-bottom: 2px solid var(--card-border); text-align: left; color: var(--neon-yellow);">
+                                            <th style="padding: 0.6rem;">ID</th><th>User</th><th>Email</th><th>Role</th><th>Education &amp; Institution</th><th>Action</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        ${users.map(u => `
+                                            <tr style="border-bottom: 1px solid var(--card-border);">
+                                                <td style="padding: 0.7rem 0.6rem;">#${u.id}</td>
+                                                <td><a onclick="navigate('profile', '${escapeHtml(u.username)}')" style="font-weight: 700; color: var(--neon-green); cursor: pointer;">${escapeHtml(u.username)}</a></td>
+                                                <td>${escapeHtml(u.email)}</td>
+                                                <td>${u.is_admin ? `<span style="color: var(--neon-yellow); font-weight: 800;">ADMIN</span>` : 'Student'}</td>
+                                                <td style="color: var(--text-dim);">${escapeHtml(u.education)} (${escapeHtml(u.institution)})</td>
+                                                <td>
+                                                    ${u.username !== 'shoyab55555'
+                                                        ? `<button onclick="handleAdminDeleteUser(${u.id})" class="btn btn-danger" style="padding: 0.2rem 0.5rem; font-size: 0.7rem;">Delete</button>`
+                                                        : `<span style="font-size: 0.72rem; color: var(--neon-yellow); font-weight: 800;">SUPERADMIN</span>`}
+                                                </td>
+                                            </tr>
+                                        `).join('') || `<tr><td colspan="6" style="text-align:center; padding:1.1rem; color:var(--text-dim);">No users found.</td></tr>`}
+                                    </tbody>
+                                </table>
+                            </div>
+                            <h3 style="font-weight: 700; margin-bottom: 0.9rem; font-size: 1.05rem; color: var(--neon-yellow);">Real-Time User Activity Stream</h3>
+                            <div style="max-height: 220px; overflow-y: auto; background: rgba(0,0,0,0.3); padding: 0.9rem; border-radius: 10px; border: 1px solid var(--card-border);">
+                                ${db.activities.map(a => {
+                                    const u = db.users.find(x => x.id === a.user_id) || { username: 'system' };
+                                    return `<div style="font-size: 0.82rem; margin-bottom: 0.4rem; font-family: monospace;"><span style="color: var(--neon-yellow);">[${escapeHtml(a.timestamp)}]</span> <strong style="color: var(--neon-green);">${escapeHtml(u.username)}</strong> (${escapeHtml(a.ip)}): ${escapeHtml(a.action)}</div>`;
+                                }).join('')}
+                            </div>
+                        </div>
+                    `;
+                    break;
+                }
+
+                case 'privacy':
+                    app.innerHTML = `
+                        <div class="card">
+                            <h2 style="font-weight: 800; color: var(--neon-green); margin-bottom: 0.9rem;">Privacy Policy</h2>
+                            <p style="color: var(--text-dim); line-height: 1.55; margin-bottom: 0.9rem;">Welcome to STUD4YOU Portal. This platform is created by Shoyab Mogal and Narayan Kulkarni. In this standalone HTML version, all data is stored locally in your browser's localStorage.</p>
+                            <h3 style="color: var(--neon-yellow); font-size: 1rem; margin-top: 0.9rem; margin-bottom: 0.3rem;">1. Information We Collect</h3>
+                            <p style="color: var(--text-dim); line-height: 1.55; margin-bottom: 0.9rem;">Profile details including username, email, institution, education details, achievements, uploaded pictures, and study PDFs are saved locally in your browser.</p>
+                            <h3 style="color: var(--neon-yellow); font-size: 1rem; margin-top: 0.9rem; margin-bottom: 0.3rem;">2. How Information is Used</h3>
+                            <p style="color: var(--text-dim); line-height: 1.55; margin-bottom: 0.9rem;">Your data powers student discovery, peer study sharing, and direct messaging within the portal.</p>
+                            <div style="margin-top: 1.2rem;"><button onclick="navigate('login')" class="btn btn-outline" style="font-size: 0.8rem;">Back to Sign In</button></div>
+                        </div>
+                    `;
+                    break;
+
+                case 'terms':
+                    app.innerHTML = `
+                        <div class="card">
+                            <h2 style="font-weight: 800; color: var(--neon-yellow); margin-bottom: 0.9rem;">Terms and Conditions</h2>
+                            <p style="color: var(--text-dim); line-height: 1.55; margin-bottom: 0.9rem;">By creating an account or signing into STUD4YOU Portal, you agree to follow our academic integrity and student conduct guidelines.</p>
+                            <h3 style="color: var(--neon-green); font-size: 1rem; margin-top: 0.9rem; margin-bottom: 0.3rem;">1. Academic Conduct</h3>
+                            <p style="color: var(--text-dim); line-height: 1.55; margin-bottom: 0.9rem;">Students must share helpful, legitimate study notes and pictures and maintain respectful communication across posts, comments, and direct messages.</p>
+                            <h3 style="color: var(--neon-green); font-size: 1rem; margin-top: 0.9rem; margin-bottom: 0.3rem;">2. Account Security</h3>
+                            <p style="color: var(--text-dim); line-height: 1.55; margin-bottom: 0.9rem;">You are responsible for safeguarding your login credentials and reporting any unauthorized activity.</p>
+                            <div style="margin-top: 1.2rem;"><button onclick="navigate('login')" class="btn btn-outline" style="font-size: 0.8rem;">Back to Sign In</button></div>
+                        </div>
+                    `;
+                    break;
+            }
+        }
+
+        // ─── EVENT HANDLERS ──────────────────────────────────────────────────────────
+        function handleLogin(e) {
+            e.preventDefault();
+            const db = loadDB();
+            const username = document.getElementById('loginUser').value.trim();
+            const password = document.getElementById('loginPass').value;
+            const user = db.users.find(u => u.username === username && u.password === password);
+            if (!user) {
+                state.error = 'Invalid username or password.';
+                render();
+                return;
+            }
+            localStorage.setItem(SESSION_KEY, String(user.id));
+            logActivity(db, user.id, 'Signed In');
+            saveDB(db);
+            navigate('feed');
+        }
+
+        function handleGoogleMock() {
+            const db = loadDB();
+            const user = db.users.find(u => u.email === 'student.cadet@gmail.com');
+            if (user) {
+                localStorage.setItem(SESSION_KEY, String(user.id));
+                logActivity(db, user.id, 'Signed In via Google');
+                saveDB(db);
+                navigate('feed');
+            }
+        }
+
+        async function handleRegister(e) {
+            e.preventDefault();
+            const db = loadDB();
+            const username = document.getElementById('regUser').value.trim();
+            const email = document.getElementById('regEmail').value.trim();
+            const password = document.getElementById('regPass').value;
+            if (password.length < 6) {
+                state.error = 'Password must be at least 6 characters long.';
+                render();
+                return;
+            }
+            if (db.users.some(u => u.username === username || u.email === email)) {
+                state.error = 'Username or email already exists.';
+                render();
+                return;
+            }
+            const avatarFile = document.getElementById('regAvatar').files[0];
+            const avatar = await readFileAsDataURL(avatarFile);
+            const newUser = {
+                id: Date.now(),
+                username,
+                email,
+                password,
+                avatar,
+                bio: 'Passionate student exploring technology and science.',
+                institution: document.getElementById('regInst').value.trim() || 'University of Technology',
+                education: document.getElementById('regEdu').value.trim() || 'B.Sc. Computer Science',
+                achievements: document.getElementById('regAch').value.trim() || 'Active Student Member',
+                is_admin: 0
+            };
+            db.users.push(newUser);
+            localStorage.setItem(SESSION_KEY, String(newUser.id));
+            logActivity(db, newUser.id, 'Registered Account');
+            saveDB(db);
+            navigate('feed');
+        }
+
+        function handleLogout() {
+            const db = loadDB();
+            const user = getCurrentUser(db);
+            if (user) {
+                logActivity(db, user.id, 'Logged out');
+                saveDB(db);
+            }
+            localStorage.removeItem(SESSION_KEY);
+            navigate('login');
+        }
+
+        async function handleCreatePost(e) {
+            e.preventDefault();
+            const db = loadDB();
+            const currentUser = getCurrentUser(db);
+            const content = document.getElementById('postContent').value.trim();
+            if (!content) return;
+
+            const photoFile = document.getElementById('postPhoto').files[0];
+            const pdfFile = document.getElementById('postPdf').files[0];
+            const mediaData = await readFileAsDataURL(photoFile);
+            const pdfData = await readFileAsDataURL(pdfFile);
+
+            db.posts.unshift({
+                id: Date.now(),
+                author_id: currentUser.id,
+                content,
+                mediaData,
+                pdfName: pdfFile ? pdfFile.name : '',
+                pdfData,
+                likes: [],
+                comments: [],
+                created_at: nowStr()
+            });
+            logActivity(db, currentUser.id, 'Published Post');
+            saveDB(db);
+            render();
+        }
+
+        function handleToggleLike(postId) {
+            const db = loadDB();
+            const currentUser = getCurrentUser(db);
+            const post = db.posts.find(p => p.id === postId);
+            if (!post) return;
+            const idx = post.likes.indexOf(currentUser.id);
+            if (idx >= 0) {
+                post.likes.splice(idx, 1);
+            } else {
+                post.likes.push(currentUser.id);
+                addNotification(db, post.author_id, currentUser.id, 'liked', post.id);
+            }
+            saveDB(db);
+            render();
+        }
+
+        function handleAddComment(e, postId) {
+            e.preventDefault();
+            const db = loadDB();
+            const currentUser = getCurrentUser(db);
+            const input = document.getElementById(`comment-${postId}`);
+            const content = input.value.trim();
+            const post = db.posts.find(p => p.id === postId);
+            if (!content || !post) return;
+            post.comments.push({ id: Date.now(), author_id: currentUser.id, content });
+            addNotification(db, post.author_id, currentUser.id, 'commented', post.id);
+            saveDB(db);
+            render();
+        }
+
+        async function handleUploadNote(e) {
+            e.preventDefault();
+            const db = loadDB();
+            const currentUser = getCurrentUser(db);
+            const title = document.getElementById('noteTitle').value.trim();
+            const subject = document.getElementById('noteSubject').value.trim();
+            const description = document.getElementById('noteDesc').value.trim();
+            const file = document.getElementById('noteFile').files[0];
+            if (!file) {
+                state.error = 'Please select a valid PDF file.';
+                render();
+                return;
+            }
+            const fileData = await readFileAsDataURL(file);
+            db.notes.unshift({
+                id: Date.now(),
+                user_id: currentUser.id,
+                title,
+                subject,
+                description,
+                fileName: file.name,
+                fileData,
+                uploaded_at: nowStr()
+            });
+            logActivity(db, currentUser.id, `Uploaded PDF Note: ${title}`);
+            saveDB(db);
+            state.info = 'PDF Note saved to your vault!';
+            render();
+        }
+
+        async function handleEditProfile(e) {
+            e.preventDefault();
+            const db = loadDB();
+            const currentUser = getCurrentUser(db);
+            currentUser.institution = document.getElementById('editInst').value.trim();
+            currentUser.bio = document.getElementById('editBio').value.trim();
+            currentUser.education = document.getElementById('editEdu').value.trim();
+            currentUser.achievements = document.getElementById('editAch').value.trim();
+            const avatarFile = document.getElementById('editAvatar').files[0];
+            if (avatarFile) {
+                currentUser.avatar = await readFileAsDataURL(avatarFile);
+            }
+            logActivity(db, currentUser.id, 'Updated Profile Details');
+            saveDB(db);
+            navigate('profile', currentUser.username);
+        }
+
+        function handleToggleFollow(targetId, targetUsername, backRoute = 'profile') {
+            const db = loadDB();
+            const currentUser = getCurrentUser(db);
+            const idx = db.follows.findIndex(f => f.follower_id === currentUser.id && f.followed_id === targetId);
+            if (idx >= 0) {
+                db.follows.splice(idx, 1);
+            } else {
+                db.follows.push({ follower_id: currentUser.id, followed_id: targetId });
+                addNotification(db, targetId, currentUser.id, 'followed');
+            }
+            saveDB(db);
+            navigate(backRoute, targetUsername);
+        }
+
+        function handleRemoveFollower(followerId) {
+            if (!confirm('Remove follower?')) return;
+            const db = loadDB();
+            const currentUser = getCurrentUser(db);
+            db.follows = db.follows.filter(f => !(f.follower_id === followerId && f.followed_id === currentUser.id));
+            saveDB(db);
+            render();
+        }
+
+        function handleSendMessage(e, receiverId) {
+            e.preventDefault();
+            const db = loadDB();
+            const currentUser = getCurrentUser(db);
+            const content = document.getElementById('chatInput').value.trim();
+            if (!content) return;
+            db.messages.push({
+                id: Date.now(),
+                sender_id: currentUser.id,
+                receiver_id: receiverId,
+                content,
+                timestamp: nowStr()
+            });
+            addNotification(db, receiverId, currentUser.id, 'messaged');
+            saveDB(db);
+            render();
+        }
+
+        function handleMarkNotifsRead() {
+            const db = loadDB();
+            const currentUser = getCurrentUser(db);
+            db.notifications.forEach(n => {
+                if (n.user_id === currentUser.id) n.is_read = 1;
+            });
+            saveDB(db);
+            render();
+        }
+
+        function handleSearch(e) {
+            e.preventDefault();
+            state.searchQuery = document.getElementById('searchInput').value;
+            render();
+        }
+
+        function handleAdminSearch(e) {
+            e.preventDefault();
+            state.adminQuery = document.getElementById('admSearch').value;
+            render();
+        }
+
+        function handleAdminAddUser(e) {
+            e.preventDefault();
+            const db = loadDB();
+            const username = document.getElementById('admUser').value.trim();
+            const email = document.getElementById('admEmail').value.trim();
+            const password = document.getElementById('admPass').value;
+            if (db.users.some(u => u.username === username || u.email === email)) {
+                state.error = 'Username or email already exists.';
+                render();
+                return;
+            }
+            db.users.push({
+                id: Date.now(),
+                username,
+                email,
+                password,
+                avatar: '',
+                bio: 'Passionate student exploring technology and science.',
+                institution: 'University of Technology',
+                education: 'B.Sc. Computer Science (2024 - 2028)',
+                achievements: 'Dean Honors List, Hackathon Finalist',
+                is_admin: 0
+            });
+            saveDB(db);
+            state.info = `Added student account: ${username}`;
+            render();
+        }
+
+        function handleAdminDeleteUser(uid) {
+            if (!confirm('Delete user permanently?')) return;
+            const db = loadDB();
+            const target = db.users.find(u => u.id === uid);
+            if (!target || target.username === 'shoyab55555') return;
+            db.users = db.users.filter(u => u.id !== uid);
+            saveDB(db);
+            render();
+        }
+
+        window.addEventListener('DOMContentLoaded', async () => {
+            applyTheme(localStorage.getItem('nexus_theme') || 'dark');
+            await initIndexedDB();
+            render();
+        });
+    </script>
+</body>
+</html>
